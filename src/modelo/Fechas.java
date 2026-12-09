@@ -15,6 +15,11 @@ public final class Fechas {
         return new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(fecha);
     }
 
+    /** Fecha y hora sin segundos, para tablas. */
+    public static String formatoCorto(Date fecha) {
+        return fecha == null ? "-" : new SimpleDateFormat("dd/MM/yyyy HH:mm").format(fecha);
+    }
+
     /** Tiempo transcurrido entre la fecha y ahora, en texto legible. */
     public static String antiguedad(Date desde) {
         if (desde == null) {

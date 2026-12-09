@@ -37,13 +37,30 @@ public class AlertasFrame extends JFrame {
             }
         };
         JTable tabla = new JTable(modelo);
-        resumen.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        tabla.putClientProperty("mensajeVacio", "Todo al día: no hay expedientes pendientes de atención.");
+        tabla.setToolTipText("Doble clic para ver el seguimiento del expediente");
+        tabla.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int fila = tabla.getSelectedRow();
+                if (e.getClickCount() == 2 && fila != -1) {
+                    final String id = (String) tabla.getValueAt(fila, 1);
+                    Expediente exp = cola.buscar(x -> x.getId().equals(id));
+                    if (exp != null) {
+                        new SeguimientoFrame(exp).setVisible(true);
+                    }
+                }
+            }
+        });
+        resumen.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        resumen.setFont(new java.awt.Font(Estilo.FUENTE, java.awt.Font.BOLD, 15));
         setLayout(new BorderLayout());
         add(resumen, BorderLayout.NORTH);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
-        setSize(800, 320);
+        setSize(900, 380);
         setLocationRelativeTo(null);
 
+        Estilo.aplicarVentana(this);
         actualizar();
         refresco = new Timer(5000, e -> actualizar());
         refresco.start();
@@ -67,9 +84,10 @@ public class AlertasFrame extends JFrame {
             if (e.requiereAlerta(new java.util.Date())) {
                 n++;
                 modelo.addRow(new Object[]{e.getPrioridad(), e.getId(), e.getNombre(), e.getAsunto(),
-                    Fechas.formato(e.getFechaRegistro()), Fechas.antiguedad(e.ultimoMovimiento())});
+                    Fechas.formatoCorto(e.getFechaRegistro()), Fechas.antiguedad(e.ultimoMovimiento())});
             }
         }
+        resumen.setForeground(n == 0 ? Estilo.COLOR_EXITO : Estilo.COLOR_ERROR);
         resumen.setText(n == 0 ? "No hay expedientes pendientes de atencion."
                 : "Hay " + n + " expediente(s) sin atender: sin dependencia asignada o con mas de "
                 + Expediente.UMBRAL_DIAS_SIN_MOVIMIENTO + " dias sin movimiento.");

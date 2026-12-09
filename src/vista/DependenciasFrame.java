@@ -52,11 +52,15 @@ public class DependenciasFrame extends JFrame {
         abajo.add(agregar);
         abajo.add(eliminar);
 
+        getRootPane().setDefaultButton(agregar); // Enter agrega la dependencia
+        campoNombre.setToolTipText("Nombre de la nueva dependencia");
+        tabla.putClientProperty("mensajeVacio", "No hay dependencias.");
         setLayout(new BorderLayout());
         add(new JScrollPane(tabla), BorderLayout.CENTER);
         add(abajo, BorderLayout.SOUTH);
         setSize(560, 340);
         setLocationRelativeTo(null);
+        Estilo.aplicarVentana(this);
         actualizar();
     }
 

@@ -152,6 +152,17 @@ public class Prueba {
         pr.sort((x, y) -> Integer.compare(x, y));
         check("prioridades 1,2,10 en orden numerico", pr.toString().equals("[1, 2, 10]"));
 
+        // ID automatico correlativo por anio
+        ColaPrioridad<Expediente> cid = new ColaPrioridad<>();
+        Pila<Expediente> pid = new Pila<>();
+        check("primer ID del anio", Expediente.generarId(2026, cid, pid).equals("EXP-2026-0001"));
+        Expediente a1 = new Expediente("EXP-2026-0007", 1, "A", "Externo - Persona", "12345678", "x", "", "987654321", "a@b.com", new java.util.Date());
+        Expediente a2 = new Expediente("EXP-2025-0050", 1, "B", "Externo - Persona", "12345678", "x", "", "987654321", "a@b.com", new java.util.Date());
+        cid.encolar(a1, 1);
+        pid.push(a2);
+        check("ID siguiente considera cola y terminados", Expediente.generarId(2026, cid, pid).equals("EXP-2026-0008"));
+        check("ID reinicia en un anio nuevo", Expediente.generarId(2027, cid, pid).equals("EXP-2027-0001"));
+
         System.out.println(fallos == 0 ? "\nTODAS LAS PRUEBAS PASARON" : "\nFALLOS: " + fallos);
         System.exit(fallos == 0 ? 0 : 1);
     }

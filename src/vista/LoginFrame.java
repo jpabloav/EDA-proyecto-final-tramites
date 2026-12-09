@@ -12,10 +12,132 @@ public class LoginFrame extends javax.swing.JFrame {
     public LoginFrame() {
         initComponents();
         //centrar
-        setLocation(280, 50);
-        this.setLocationRelativeTo(this);
+        setTitle("Iniciar sesión - Sistema de Trámite Documentario");
+        setIconImages(Estilo.imagenesLogo());
+        redisenar();
+        this.setLocationRelativeTo(null);
+        getRootPane().setDefaultButton(jButton1); // Enter inicia sesion
+        jTextField1.setToolTipText("Usuario del administrador");
+        jPasswordField1.setToolTipText("Contraseña (presiona Enter para ingresar)");
+        jButton2.setToolTipText("Cambiar el usuario y la contraseña del administrador");
+        SwingUtilities.invokeLater(() -> jTextField1.requestFocusInWindow());
         administrador = new Administrador(); // lee credenciales.txt (crea admin / 123 si no existe)
     }
+    /** Distribucion compacta: formulario a la izquierda, foto a la derecha, sin margenes alrededor. */
+    private void redisenar() {
+        final java.awt.Color fondo = Estilo.LATERAL;
+        final String fuente = Estilo.FUENTE;
+        jLabel6.setText("");
+        jLabel6.setIcon(new Estilo.ImagenHD("/icon/ulima_logo_blanco.png", 190, 160, false)); // logo oficial con su tipografia
+        jLabel5.setVisible(false); // el nombre ya esta en el logo
+        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel5.setText("UNIVERSIDAD DE LIMA");
+        jLabel5.setFont(new java.awt.Font(fuente, java.awt.Font.BOLD, 15));
+        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel3.setText("Iniciar sesión");
+        jLabel3.setFont(new java.awt.Font(fuente, java.awt.Font.BOLD, 24));
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel7.setText("Usuario");
+        jLabel2.setText("Contraseña");
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{jLabel7, jLabel2}) {
+            l.setFont(new java.awt.Font(fuente, java.awt.Font.PLAIN, 13));
+            l.setForeground(new java.awt.Color(210, 210, 210));
+        }
+        for (javax.swing.JTextField f : new javax.swing.JTextField[]{jTextField1, jPasswordField1}) {
+            f.setFont(new java.awt.Font(fuente, java.awt.Font.PLAIN, 15));
+            f.setBackground(new java.awt.Color(80, 80, 80));
+            f.setForeground(java.awt.Color.WHITE);
+            f.setCaretColor(java.awt.Color.WHITE);
+            ponerBorde(f, new java.awt.Color(130, 130, 130));
+            f.addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent e) {
+                    ponerBorde(f, Estilo.ACENTO);
+                }
+
+                @Override
+                public void focusLost(java.awt.event.FocusEvent e) {
+                    ponerBorde(f, new java.awt.Color(130, 130, 130));
+                }
+            });
+        }
+        jButton1.setText("Iniciar sesión");
+        plano(jButton1, Estilo.ACENTO, new java.awt.Color(225, 105, 20), java.awt.Color.WHITE, java.awt.Font.BOLD, 15);
+        jButton1.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        plano(jButton2, fondo, fondo, new java.awt.Color(190, 190, 190), java.awt.Font.PLAIN, 13);
+        jButton2.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        jButton2.setForeground(new java.awt.Color(190, 190, 190));
+
+        javax.swing.JPanel form = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        form.setBackground(fondo);
+        form.setBorder(javax.swing.BorderFactory.createEmptyBorder(26, 30, 22, 30));
+        java.awt.GridBagConstraints c = new java.awt.GridBagConstraints();
+        c.gridx = 0;
+        c.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        c.weightx = 1;
+        java.awt.Component[] filas = {jLabel6, jLabel5, jLabel3, jLabel7, jTextField1, jLabel2, jPasswordField1, jButton1, jButton2};
+        int[] antes = {0, 6, 20, 22, 4, 12, 4, 26, 12};
+        for (int i = 0; i < filas.length; i++) {
+            c.gridy = i;
+            c.insets = new java.awt.Insets(antes[i], 0, 0, 0);
+            if (filas[i] instanceof javax.swing.JTextField) {
+                c.ipady = 8;
+            } else {
+                c.ipady = 0;
+            }
+            form.add(filas[i], c);
+        }
+        c.gridy = filas.length;
+        c.weighty = 1;
+        form.add(javax.swing.Box.createVerticalGlue(), c);
+        form.setPreferredSize(new java.awt.Dimension(320, 560));
+
+        jLabel4.setIcon(new Estilo.ImagenHD("/icon/campus_login.jpg", 600, 560, true));
+
+        jPanel1.removeAll();
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        jPanel1.add(form, java.awt.BorderLayout.WEST);
+        jPanel1.add(jLabel4, java.awt.BorderLayout.CENTER);
+        getContentPane().removeAll();
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        getContentPane().add(jPanel1, java.awt.BorderLayout.CENTER);
+        setResizable(false);
+        pack();
+    }
+
+    private static void ponerBorde(javax.swing.JComponent f, java.awt.Color color) {
+        f.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(color, 1),
+                javax.swing.BorderFactory.createEmptyBorder(2, 8, 2, 8)));
+    }
+
+    private static void plano(javax.swing.JButton b, java.awt.Color normal, java.awt.Color encima, java.awt.Color texto,
+            int estilo, int tam) {
+        b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        b.setOpaque(true);
+        b.setContentAreaFilled(true);
+        b.setFocusPainted(false);
+        b.setBackground(normal);
+        b.setForeground(texto);
+        b.setFont(new java.awt.Font(Estilo.FUENTE, estilo, tam));
+        b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        b.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                b.setBackground(encima);
+                if (normal.equals(Estilo.LATERAL)) {
+                    b.setForeground(java.awt.Color.WHITE);
+                }
+            }
+
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                b.setBackground(normal);
+                b.setForeground(texto);
+            }
+        });
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -64,7 +186,7 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel2.setBackground(new java.awt.Color(255, 255, 255));
         jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("Contaseña");
+        jLabel2.setText("Contraseña");
 
         jButton1.setBackground(new java.awt.Color(102, 102, 102));
         jButton1.setForeground(new java.awt.Color(255, 255, 255));
@@ -77,7 +199,7 @@ public class LoginFrame extends javax.swing.JFrame {
 
         jButton2.setBackground(new java.awt.Color(102, 102, 102));
         jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Establecer Creedenciales");
+        jButton2.setText("Cambiar credenciales");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
@@ -187,7 +309,6 @@ public class LoginFrame extends javax.swing.JFrame {
         String contrasena = new String(jPasswordField1.getPassword()); 
 
     if (administrador.validarCredenciales(usuario, contrasena)) {
-        JOptionPane.showMessageDialog(null, "Login exitoso!");
 
         // El estado (cola, terminados y dependencias) es unico y sobrevive al Log Out
         ColaPrioridad<Expediente> colaExpedientes = Sistema.getCola();
@@ -201,7 +322,10 @@ public class LoginFrame extends javax.swing.JFrame {
         // Cerrar el frame de login
         this.dispose();
     } else {
-        JOptionPane.showMessageDialog(null, "Usuario o contraseña incorrectos.");
+        JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "No se pudo iniciar sesión",
+                JOptionPane.WARNING_MESSAGE);
+        jPasswordField1.setText("");
+        jPasswordField1.requestFocusInWindow();
     }
     }//GEN-LAST:event_jButton1ActionPerformed
 

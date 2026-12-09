@@ -47,14 +47,75 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
         menu.add(item);
         barra.add(menu);
         setJMenuBar(barra);
+        Estilo.aplicarVentana(this);
+        Estilo.fijarLateral(jPanel4);
+        jToggleButton1.setText("Derivar");
+        jButton2.setText("Finalizar trámite");
+        Estilo.primario(jButton2);
+        jButton1.setToolTipText("Ver los datos completos del expediente seleccionado");
+        jToggleButton1.setToolTipText("Derivar el expediente a otra dependencia");
+        jButton2.setToolTipText("Marcar el trámite como finalizado");
+        configurarTabla("No hay expedientes en curso. Usa «Registrar Expediente» para crear el primero.");
         pack();
+    }
+
+    private Expediente filaSeleccionadaComoExpediente() {
+        final String id = (String) jTable1.getValueAt(jTable1.getSelectedRow(), 0);
+        return colaExpedientes.buscar(x -> x.getId().equals(id));
+    }
+
+    private VistaAdmin host;
+    /** Mensaje de resultado no bloqueante (barra de estado) cuando se muestra dentro de la ventana principal. */
+    private void aviso(String mensaje, boolean correcto) {
+        if (host != null) {
+            host.mostrarEstado(mensaje, correcto);
+        } else {
+            JOptionPane.showMessageDialog(ventana(), mensaje, correcto ? "Listo" : "Aviso",
+                    correcto ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void seleccionarFila(String id) {
+        for (int i = 0; i < jTable1.getRowCount(); i++) {
+            if (id.equals(jTable1.getValueAt(i, 0))) {
+                jTable1.setRowSelectionInterval(i, i);
+                return;
+            }
+        }
+    }
+
+    private void configurarTabla(String mensajeVacio) {
+        jTable1.putClientProperty("mensajeVacio", mensajeVacio);
+        jTable1.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && jTable1.getSelectedRow() != -1) {
+                jButton1ActionPerformed(null); // mostrar los detalles al seleccionar una fila
+            }
+        });
+        jTable1.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && jTable1.getSelectedRow() != -1) {
+                    new SeguimientoFrame(filaSeleccionadaComoExpediente()).setVisible(true);
+                }
+            }
+        });
+    }
+
+
+    /** Si se define, la ventana se muestra dentro de VistaAdmin y la navegacion no abre ventanas nuevas. */
+    public void setHost(VistaAdmin host) {
+        this.host = host;
+    }
+
+    private java.awt.Component ventana() {
+        java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(jTable1);
+        return w != null ? w : this;
     }
 
     private Expediente expedienteSeleccionado() {
         int fila = jTable1.getSelectedRow();
         if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un expediente de la tabla", "Aviso",
-                    JOptionPane.WARNING_MESSAGE);
+            aviso("Selecciona un expediente de la tabla primero.", false);
             return null;
         }
         final String id = (String) jTable1.getValueAt(fila, 0);
@@ -82,22 +143,24 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
             }
         }
         if (opciones.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "No hay dependencias. Crealas en Gestion > Dependencias.",
+            JOptionPane.showMessageDialog(ventana(), "No hay dependencias. Crealas en Gestion > Dependencias.",
                     "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        Object destino = JOptionPane.showInputDialog(this, "Derivar el expediente " + exp.getId() + " a:",
+        Object destino = JOptionPane.showInputDialog(ventana(), "Derivar el expediente " + exp.getId() + " a:",
                 "Cambiar dependencia", JOptionPane.QUESTION_MESSAGE, null, opciones.toArray(),
                 opciones.get(0));
         if (destino == null || destino.equals(exp.getDependencia())) {
             return;
         }
-        String obs = JOptionPane.showInputDialog(this, "Observacion de la derivacion (opcional):");
+        String obs = JOptionPane.showInputDialog(ventana(), "Observacion de la derivacion (opcional):");
         if (obs == null) {
             return;
         }
         exp.derivarA((String) destino, obs.trim().isEmpty() ? "Sin observaciones" : obs.trim());
         actualizarTabla();
+        seleccionarFila(exp.getId());
+        aviso("Expediente " + exp.getId() + " derivado a " + destino + ".", true);
     }
 
     private String listarDependencias() {
@@ -398,7 +461,7 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(datosExp, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 589, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 760, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(24, 24, 24))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jButton1)
@@ -493,11 +556,11 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
                 jLabelTelefono.setText("Telefono: " + selectedExpediente.getTelefono());
             } else {
                 // Mostrar un mensaje de error si no se encuentra el expediente
-                JOptionPane.showMessageDialog(this, "Expediente no encontrado", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(ventana(), "Expediente no encontrado", "Error", JOptionPane.ERROR_MESSAGE);
             }
         } else {
             // Mostrar un mensaje de error si no se ha seleccionado ninguna fila
-            JOptionPane.showMessageDialog(this, "Seleccione un expediente de la tabla", "Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(ventana(), "Seleccione un expediente de la tabla", "Error", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -518,24 +581,29 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jToggleButton1ActionPerformed
 
     private void volverMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_volverMouseClicked
-        // TODO add your handling code here:
-        this.dispose();
+        if (host != null) {
+            host.mostrarMenu();
+        } else {
+            this.dispose();
+        }
     }//GEN-LAST:event_volverMouseClicked
 
     private void volverMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_volverMouseEntered
         // TODO add your handling code here:
-        volver.setOpaque(true);
-        volver.setBackground(Color.GRAY);
+        Estilo.hover(volver, true);
     }//GEN-LAST:event_volverMouseEntered
 
     private void volverMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_volverMouseExited
         // TODO add your handling code here:
-        volver.setOpaque(false);
-        volver.setBackground(UIManager.getColor("Label.background"));
+        Estilo.hover(volver, false);
     }//GEN-LAST:event_volverMouseExited
 
     private void expTerminadosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_expTerminadosMouseClicked
         // TODO add your handling code here:
+        if (host != null) {
+            host.mostrarTerminados();
+            return;
+        }
         ExpedientesTerminados expedientesTerminados = new ExpedientesTerminados(colaExpedientes, pilaTerminados, listaDependencias);
         expedientesTerminados.setVisible(true); 
         this.dispose();
@@ -543,14 +611,12 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
 
     private void expTerminadosMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_expTerminadosMouseEntered
         // TODO add your handling code here:
-        expTerminados.setOpaque(true);
-        expTerminados.setBackground(Color.GRAY); 
+        Estilo.hover(expTerminados, true);
     }//GEN-LAST:event_expTerminadosMouseEntered
 
     private void expTerminadosMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_expTerminadosMouseExited
         // TODO add your handling code here:
-        expTerminados.setOpaque(false);
-        expTerminados.setBackground(UIManager.getColor("Label.background"));          
+        Estilo.hover(expTerminados, false);
     }//GEN-LAST:event_expTerminadosMouseExited
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
@@ -559,12 +625,12 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
         if (exp == null) {
             return;
         }
-        int response = JOptionPane.showConfirmDialog(this, "¿Está seguro de querer finalizar el trámite?",
+        int response = JOptionPane.showConfirmDialog(ventana(), "¿Está seguro de querer finalizar el trámite?",
                 "Confirmar", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (response != JOptionPane.YES_OPTION) {
             return;
         }
-        String docs = JOptionPane.showInputDialog(this,
+        String docs = JOptionPane.showInputDialog(ventana(),
                 "Documentos resultantes del trámite (separados por coma):");
         if (docs == null) {
             return; // cancelado: el tramite sigue en curso
@@ -575,12 +641,13 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
         final String id = exp.getId();
         Expediente finalizado = colaExpedientes.extraer(x -> x.getId().equals(id));
         if (finalizado == null) {
-            JOptionPane.showMessageDialog(this, "Expediente no encontrado", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(ventana(), "Expediente no encontrado", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         finalizado.finalizar(docs); // conserva la fecha de inicio y registra la de fin
         pilaTerminados.push(finalizado);
         actualizarTabla();
+        aviso("Expediente " + id + " finalizado. Ya está en «Expedientes terminados».", true);
         datosExp.setVisible(false);
         textDep.setVisible(false);
         listoButtom.setVisible(false);
@@ -630,7 +697,7 @@ public class ExpedientesColaFrame extends javax.swing.JFrame {
             String dependencia = expediente.getDependencia();
 
             // Agregar una nueva fila al modelo de la tabla
-            model.addRow(new Object[]{id, prioridad, Fechas.formato(fecha), dependencia});
+            model.addRow(new Object[]{id, prioridad, Fechas.formatoCorto(fecha), dependencia});
         }
     }
 

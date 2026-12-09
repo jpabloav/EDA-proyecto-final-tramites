@@ -15,6 +15,7 @@ public class Expediente implements java.io.Serializable {
     private String dni;
     private String asunto;
     private String documentoReferencia;
+    private String documentoAdjunto;   // ruta de la copia del archivo adjunto (puede ser null)
     private String telefono;
     private String email;
     private Date fechaRegistro;      // fecha y hora de inicio del tramite
@@ -93,6 +94,8 @@ public class Expediente implements java.io.Serializable {
     public void setAsunto(String asunto) { this.asunto = asunto; }
     public String getDocumentoReferencia() { return documentoReferencia; }
     public void setDocumentoReferencia(String d) { this.documentoReferencia = d; }
+    public String getDocumentoAdjunto() { return documentoAdjunto; }
+    public void setDocumentoAdjunto(String ruta) { this.documentoAdjunto = ruta; }
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getEmail() { return email; }
@@ -103,4 +106,24 @@ public class Expediente implements java.io.Serializable {
     public String getDocumentosResultantes() { return documentosResultantes; }
     public String getDependencia() { return dependencia; }
     public void setDependencia(String dependencia) { this.dependencia = dependencia; }
+
+    /**
+     * Siguiente ID correlativo del anio: EXP-2026-0001, EXP-2026-0002, ...
+     * Se calcula a partir de los expedientes existentes (en curso y terminados),
+     * por lo que no se repite aunque se cierre el programa.
+     */
+    @SafeVarargs
+    public static String generarId(int anio, Iterable<Expediente>... fuentes) {
+        String prefijo = "EXP-" + anio + "-";
+        int mayor = 0;
+        for (Iterable<Expediente> fuente : fuentes) {
+            for (Expediente e : fuente) {
+                String id = e.getId();
+                if (id != null && id.startsWith(prefijo) && id.substring(prefijo.length()).matches("[0-9]+")) {
+                    mayor = Math.max(mayor, Integer.parseInt(id.substring(prefijo.length())));
+                }
+            }
+        }
+        return prefijo + String.format("%04d", mayor + 1);
+    }
 }

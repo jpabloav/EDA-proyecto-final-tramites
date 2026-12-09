@@ -27,7 +27,8 @@ public class SeguimientoFrame extends JFrame {
                 + "DNI/RUC: " + e.getDni() + "   Telefono: " + e.getTelefono()
                 + "   E-mail: " + e.getEmail() + "\n"
                 + "Asunto: " + e.getAsunto() + "\n"
-                + "Documento de referencia: " + e.getDocumentoReferencia() + "\n"
+                + "Documento de referencia: " + e.getDocumentoReferencia()
+                + (e.getDocumentoAdjunto() == null ? "" : " (archivo: " + e.getDocumentoAdjunto() + ")") + "\n"
                 + "Dependencia actual: " + e.getDependencia() + "\n"
                 + "Inicio: " + Fechas.formato(e.getFechaRegistro()) + "\n"
                 + "Fin: " + Fechas.formato(e.getFechaFin()) + "\n"
@@ -56,6 +57,7 @@ public class SeguimientoFrame extends JFrame {
         setLayout(new BorderLayout());
         add(datos, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
+        Estilo.aplicarVentana(this);
         pack();
         setLocationRelativeTo(null);
     }
