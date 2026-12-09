@@ -23,6 +23,7 @@ public class ExpedientesTerminados extends javax.swing.JFrame {
             Pila<Expediente> pilaTerminados, Lista<String> listaDependencias) {
         
         initComponents();
+        Estilo.logoLateral(jLabel11);
         //centrar
         setLocation(280, 50);
         this.setLocationRelativeTo(this);
@@ -258,10 +259,8 @@ public class ExpedientesTerminados extends javax.swing.JFrame {
         jPanel4.setBackground(new java.awt.Color(0, 0, 0));
 
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Universidad_de_Lima_logo.png"))); // NOI18N
 
         volver.setForeground(new java.awt.Color(255, 255, 255));
-        volver.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Volver.png"))); // NOI18N
         volver.setText("Volver");
         volver.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -276,7 +275,6 @@ public class ExpedientesTerminados extends javax.swing.JFrame {
         });
 
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/en_curso.png"))); // NOI18N
         jLabel1.setText("Expedientes en curso");
         jLabel1.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {

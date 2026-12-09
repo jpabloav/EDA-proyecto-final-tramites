@@ -20,6 +20,7 @@ public class VistaAdmin extends javax.swing.JFrame {
         this.listaDependencias = listaDependencias;
         this.pilaTerminados = pilaTerminados;
         initComponents();
+        Estilo.logoLateral(jLabel4);
         setTitle("Sistema de Trámite Documentario - Universidad de Lima");
 
         // dependencias iniciales (solo si la lista esta vacia o no las tiene)
@@ -511,7 +512,6 @@ public class VistaAdmin extends javax.swing.JFrame {
         jPanel2.setPreferredSize(new java.awt.Dimension(800, 500));
 
         jLabel5.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-ojo-24.png"))); // NOI18N
         jLabel5.setText("Ver Expedientes");
         jLabel5.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -526,7 +526,6 @@ public class VistaAdmin extends javax.swing.JFrame {
         });
 
         jLabel3.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/log_out.png"))); // NOI18N
         jLabel3.setText("Log Out");
         jLabel3.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -541,10 +540,8 @@ public class VistaAdmin extends javax.swing.JFrame {
         });
 
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Universidad_de_Lima_logo.png"))); // NOI18N
 
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-docs-24.png"))); // NOI18N
         jLabel2.setText("Registrar Expediente");
         jLabel2.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -565,7 +562,6 @@ public class VistaAdmin extends javax.swing.JFrame {
         jLabel1.setForeground(new java.awt.Color(0, 0, 0));
         jLabel1.setText("Sistema de Gestión de Tramite Documentario en la ULima.");
 
-        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/horizontal-img_1538_escudo.jpg"))); // NOI18N
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);

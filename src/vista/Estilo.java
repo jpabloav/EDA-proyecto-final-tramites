@@ -137,6 +137,13 @@ public final class Estilo {
         }
     }
 
+    /** Logo completo (estrella y nombre en blanco) para las barras laterales oscuras. */
+    public static void logoLateral(JLabel l) {
+        l.setText("");
+        l.setIcon(new ImagenHD("/icon/ulima_logo_blanco.png", 160, 140, false));
+        l.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+    }
+
     /** Estrella del logo de la ULima. */
     public static javax.swing.Icon logo(int tam) {
         return new ImagenHD("/icon/ulima_estrella.png", tam, tam, false);
@@ -494,12 +501,6 @@ public final class Estilo {
     }
 
     private static void estilizarEtiqueta(JLabel l, boolean lateral, Color texto) {
-        if (l.getIcon() instanceof ImageIcon ic && ic.getDescription() != null
-                && ic.getDescription().contains("Universidad_de_Lima_logo")) {
-            l.setIcon(lateral // en la barra oscura: logo completo con el nombre en blanco
-                    ? new ImagenHD("/icon/ulima_logo_blanco.png", 160, 140, false)
-                    : logo(Math.min(ic.getIconWidth(), ic.getIconHeight()) - 6));
-        }
         l.setForeground(texto);
         int tam = l.getFont().getSize();
         Font f = fuente(l.getFont(), tam);
@@ -514,9 +515,11 @@ public final class Estilo {
             l.setForeground(LATERAL);
         }
         l.setFont(f);
-        if (lateral && l.getIcon() instanceof ImageIcon ic) {
-            javax.swing.Icon limpio = esClicable(l) ? iconoVectorial(l.getText()) : null;
-            l.setIcon(limpio != null ? limpio : claroSiEsOscuro(ic));
+        javax.swing.Icon vectorial = lateral && esClicable(l) ? iconoVectorial(l.getText()) : null;
+        if (vectorial != null) {
+            l.setIcon(vectorial);
+        } else if (lateral && l.getIcon() instanceof ImageIcon ic) {
+            l.setIcon(claroSiEsOscuro(ic));
         }
         if (lateral && esClicable(l)) { // etiqueta clicable: boton del menu lateral
             estilizarBotonMenu(l);
