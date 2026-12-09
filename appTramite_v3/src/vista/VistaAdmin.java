@@ -1,0 +1,386 @@
+package vista;
+
+import TDA.*;
+import TDAPrioridad.*;
+import java.awt.Color;
+import javax.swing.UIManager;
+import modelo.*;
+
+public class VistaAdmin extends javax.swing.JFrame {
+    private Administrador administrador;
+    private ColaPrioridad<Expediente> colaExpedientes;
+    private ExpedientesColaFrame expedientesColaFrame;
+    private Lista<String> listaDependencias;
+    private Pila<Expediente> pilaTerminados ;
+
+    public VistaAdmin(Administrador administrador, ColaPrioridad<Expediente> colaExpedientes, 
+        Lista<String> listaDependencias, Pila<Expediente> pilaTerminados) {
+        this.administrador = administrador;
+        this.colaExpedientes = colaExpedientes;
+        this.listaDependencias = listaDependencias;
+        this.pilaTerminados = pilaTerminados;
+        initComponents();
+        //Centrar ventana
+        setLocation(280, 50);
+        this.setLocationRelativeTo(this);
+        
+        //agregar dependencias
+        String[] iniciales = {Expediente.SIN_DEPENDENCIA, "Dependencia 1", "Dependencia 2", "Dependencia 3"};
+        for (String dep : iniciales) {
+            if (!listaDependencias.buscar(dep)) {
+                listaDependencias.agregar(dep);
+            }
+        }
+
+        crearMenu();
+
+        // Alertas automaticas: primera revision al abrir y luego cada minuto
+        temporizadorAlertas = new javax.swing.Timer(60000, e -> revisarAlertas());
+        temporizadorAlertas.setInitialDelay(1500);
+        temporizadorAlertas.start();
+        
+    }
+    
+    private AlertasFrame alertasFrame;
+    private javax.swing.Timer temporizadorAlertas;
+
+    public Pila<Expediente> getPilaTerminados() {
+        return pilaTerminados;
+    }
+
+    /** Busca un expediente por ID tanto en la cola como entre los terminados. */
+    public Expediente buscarExpediente(String id) {
+        Expediente e = colaExpedientes.buscar(x -> x.getId().equals(id));
+        if (e != null) {
+            return e;
+        }
+        for (Expediente t : pilaTerminados) {
+            if (t.getId().equals(id)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    private void crearMenu() {
+        javax.swing.JMenuBar barra = new javax.swing.JMenuBar();
+        javax.swing.JMenu menu = new javax.swing.JMenu("Gestión");
+
+        javax.swing.JMenuItem deps = new javax.swing.JMenuItem("Dependencias");
+        deps.addActionListener(e -> new DependenciasFrame(colaExpedientes, pilaTerminados, listaDependencias).setVisible(true));
+        javax.swing.JMenuItem seg = new javax.swing.JMenuItem("Seguimiento por ID...");
+        seg.addActionListener(e -> buscarSeguimiento());
+        javax.swing.JMenuItem alertas = new javax.swing.JMenuItem("Alertas (expedientes sin atender)");
+        alertas.addActionListener(e -> mostrarAlertas());
+
+        menu.add(deps);
+        menu.add(seg);
+        menu.add(alertas);
+        barra.add(menu);
+        setJMenuBar(barra);
+        pack();
+    }
+
+    private void buscarSeguimiento() {
+        String id = javax.swing.JOptionPane.showInputDialog(this, "ID del expediente:");
+        if (id == null) {
+            return;
+        }
+        Expediente e = buscarExpediente(id.trim());
+        if (e == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "No existe un expediente con ese ID.",
+                    "Seguimiento", javax.swing.JOptionPane.WARNING_MESSAGE);
+        } else {
+            new SeguimientoFrame(e).setVisible(true);
+        }
+    }
+
+    private void mostrarAlertas() {
+        if (alertasFrame == null || !alertasFrame.isDisplayable()) {
+            alertasFrame = new AlertasFrame(colaExpedientes);
+        }
+        alertasFrame.actualizar();
+        alertasFrame.setVisible(true);
+        alertasFrame.toFront();
+    }
+
+    private void revisarAlertas() {
+        boolean abierta = alertasFrame != null && alertasFrame.isDisplayable() && alertasFrame.isVisible();
+        if (!abierta && AlertasFrame.contarPendientes(colaExpedientes) > 0) {
+            mostrarAlertas();
+        }
+    }
+
+    private void cerrarSesion() {
+        Sistema.guardar();
+        temporizadorAlertas.stop();
+        if (alertasFrame != null) {
+            alertasFrame.dispose();
+        }
+    }
+
+    public ExpedientesColaFrame getExpedientesColaFrame() {
+        return expedientesColaFrame;
+    }
+
+    public void setExpedientesColaFrame(ExpedientesColaFrame expedientesColaFrame) {
+        this.expedientesColaFrame = expedientesColaFrame;
+    }
+
+    private void agregarExpediente(Expediente nuevoExpediente) {
+        colaExpedientes.encolar(nuevoExpediente, nuevoExpediente.getPrioridad());
+        if (expedientesColaFrame != null && expedientesColaFrame.isVisible()) {
+            expedientesColaFrame.actualizarTabla();
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel6 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+
+        jLabel6.setText("jLabel6");
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jPanel2.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel2.setPreferredSize(new java.awt.Dimension(800, 500));
+
+        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-ojo-24.png"))); // NOI18N
+        jLabel5.setText("Ver Expedientes");
+        jLabel5.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel5MouseClicked(evt);
+            }
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                jLabel5MouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                jLabel5MouseExited(evt);
+            }
+        });
+
+        jLabel3.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/log_out.png"))); // NOI18N
+        jLabel3.setText("Log Out");
+        jLabel3.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel3MouseClicked(evt);
+            }
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                jLabel3MouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                jLabel3MouseExited(evt);
+            }
+        });
+
+        jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/Universidad_de_Lima_logo.png"))); // NOI18N
+
+        jLabel2.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/icons8-docs-24.png"))); // NOI18N
+        jLabel2.setText("Registrar Expediente");
+        jLabel2.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jLabel2MouseClicked(evt);
+            }
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                jLabel2MouseEntered(evt);
+            }
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                jLabel2MouseExited(evt);
+            }
+        });
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel1.setBackground(new java.awt.Color(0, 0, 0));
+        jLabel1.setFont(new java.awt.Font("Helvetica Neue", 0, 18)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel1.setText("Sistema de Gestión de Tramite Documentario en la ULima.");
+
+        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icon/horizontal-img_1538_escudo.jpg"))); // NOI18N
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jLabel7, javax.swing.GroupLayout.DEFAULT_SIZE, 603, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(55, 55, 55)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 489, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(246, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(27, 27, 27)
+                        .addComponent(jLabel4)
+                        .addGap(0, 54, Short.MAX_VALUE))
+                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(jLabel4)
+                .addGap(93, 93, 93)
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(50, Short.MAX_VALUE)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(49, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap(50, Short.MAX_VALUE)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(68, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
+        // TODO add your handling code here:
+        cerrarSesion();
+        LoginFrame loginFrame = new LoginFrame();
+        loginFrame.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_jLabel3MouseClicked
+
+    private void jLabel3MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseEntered
+        // TODO add your handling code here:
+        jLabel3.setOpaque(true);
+        jLabel3.setBackground(Color.GRAY);
+    }//GEN-LAST:event_jLabel3MouseEntered
+
+    private void jLabel3MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseExited
+        // TODO add your handling code here:
+        jLabel3.setOpaque(false);
+        jLabel3.setBackground(UIManager.getColor("Label.background"));
+    }//GEN-LAST:event_jLabel3MouseExited
+
+    private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked
+        // TODO add your handling code here:
+        ExpedientesColaFrame expedientesColaFrame = new ExpedientesColaFrame(colaExpedientes, pilaTerminados, listaDependencias);
+        expedientesColaFrame.setVisible(true);        
+    }//GEN-LAST:event_jLabel5MouseClicked
+
+    private void jLabel5MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseEntered
+        // TODO add your handling code here:
+        jLabel5.setOpaque(true);
+        jLabel5.setBackground(Color.GRAY);        
+    }//GEN-LAST:event_jLabel5MouseEntered
+
+    private void jLabel5MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseExited
+        // TODO add your handling code here:
+        jLabel5.setOpaque(false);
+        jLabel5.setBackground(UIManager.getColor("Label.background"));        
+    }//GEN-LAST:event_jLabel5MouseExited
+
+    private void jLabel2MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseExited
+        // TODO add your handling code here:
+        jLabel2.setOpaque(false);
+        jLabel2.setBackground(UIManager.getColor("Label.background"));
+    }//GEN-LAST:event_jLabel2MouseExited
+
+    private void jLabel2MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseEntered
+        // TODO add your handling code here:
+        jLabel2.setOpaque(true);
+        jLabel2.setBackground(Color.GRAY);
+    }//GEN-LAST:event_jLabel2MouseEntered
+
+    private void jLabel2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseClicked
+        // TODO add your handling code here:
+        Expedientes expedienteFrame = new Expedientes(colaExpedientes, this); // Pasa la referencia de VistaAdmin
+        expedienteFrame.setVisible(true);
+    }//GEN-LAST:event_jLabel2MouseClicked
+
+    /**
+     * @param args the command line arguments
+     */
+    
+    public static void main(String args[]) {
+        try {
+            UIManager.setLookAndFeel("com.sun.java.swing.plaf.nimbus.NimbusLookAndFeel");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                Administrador admin = new Administrador();
+                // Colas y listas
+                ColaPrioridad<Expediente> colaExpedientes = new ColaPrioridad<>();
+                Lista<String> listaDependencias = new Lista<>();
+                Pila<Expediente> pilaTerminados = new Pila<>();
+                VistaAdmin vistaAdmin = new VistaAdmin(admin, colaExpedientes, listaDependencias, pilaTerminados);
+                vistaAdmin.setVisible(true);
+                
+
+                ExpedientesColaFrame expedientesColaFrame = new ExpedientesColaFrame(colaExpedientes, pilaTerminados, listaDependencias);
+                vistaAdmin.setExpedientesColaFrame(expedientesColaFrame);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    // End of variables declaration//GEN-END:variables
+}
